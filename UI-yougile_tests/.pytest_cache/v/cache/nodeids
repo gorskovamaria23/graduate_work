@@ -1,0 +1,11 @@
+[
+  "test_create_board.py::test_create_board",
+  "test_create_board.py::test_yougile_create_board",
+  "test_employees.py::test_employees_module",
+  "test_employees.py::test_yougile_invite_employee",
+  "test_login.py::test_yougile_login",
+  "test_password_recovery.py::test_password_recovery",
+  "test_sign_out.py::test_yougile_login",
+  "test_tasks.py::test_yougile_create_task",
+  "test_ui.py::test_yougile_login"
+]

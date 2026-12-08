@@ -1,0 +1,5 @@
+{
+  "test_password_recovery.py::test_password_recovery": true,
+  "test_create_board.py::test_create_board": true,
+  "test_employees.py::test_employees_module": true
+}
