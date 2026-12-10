@@ -1,82 +1,47 @@
-from selenium import webdriver
+import allure
+import pytest
 from selenium.webdriver.common.by import By
 from selenium.webdriver.support.ui import WebDriverWait
 from selenium.webdriver.support import expected_conditions as EC
+
 from config import EMAIL, PASSWORD
 
-def test_yougile_login():
-    driver = webdriver.Chrome()
+
+@allure.title("Авторизация в YouGile по email и паролю")
+@allure.story("Авторизация")
+@pytest.mark.ui
+def test_yougile_login(driver):
     wait = WebDriverWait(driver, 10)
 
-    # Открыть страницу авторизации https://ru.yougile.com/
-    driver.get("https://ru.yougile.com/team/")
-    driver.maximize_window()
+    with allure.step("Открыть страницу авторизации"):
+        driver.get("https://ru.yougile.com/team/")
 
-    email_input = wait.until(
-        EC.visibility_of_element_located((By.CSS_SELECTOR, "[autocomplete='email']"))
-    )
-    # Ввести email в поле E-mail
-    email_input.send_keys(EMAIL)
-
-    # Ввести  пароль в поле пароль
-    password_input = wait.until(
-        EC.visibility_of_element_located(
-            (By.CSS_SELECTOR, "[autocomplete='current-password']")
+    with allure.step("Ввести email"):
+        email_input = wait.until(
+            EC.visibility_of_element_located((By.CSS_SELECTOR, "[autocomplete='email']"))
         )
-    )
-    password_input.send_keys(PASSWORD)
+        email_input.send_keys(EMAIL)
 
-    # Нажать «Войти»
-    login_button = wait.until(
-        EC.element_to_be_clickable(
-            (By.CSS_SELECTOR, ".bg-action-default[role='button']")
+    with allure.step("Ввести пароль"):
+        password_input = wait.until(
+            EC.visibility_of_element_located(
+                (By.CSS_SELECTOR, "[autocomplete='current-password']")
+            )
         )
-    )
-    login_button.click()
+        password_input.send_keys(PASSWORD)
 
-    # Ждем загрузки страницы после логина
-    wait.until(EC.url_contains("/team/"))
-
-    # Проверяем, что вход выполнен — открылась страница проектов
-    assert "/team" in driver.current_url
-
-    driver.quit()
-
-def test_yougile_login():
-    driver = webdriver.Chrome()
-    wait = WebDriverWait(driver, 10)
-
-    # Открыть страницу авторизации https://ru.yougile.com/
-    driver.get("https://ru.yougile.com/team/")
-    driver.maximize_window()
-
-    email_input = wait.until(
-        EC.visibility_of_element_located((By.CSS_SELECTOR, "[autocomplete='email']"))
-    )
-    # Ввести email в поле E-mail
-    email_input.send_keys("gorskovamaria23@gmail.com")
-
-    # Ввести  пароль в поле пароль
-    password_input = wait.until(
-        EC.visibility_of_element_located(
-            (By.CSS_SELECTOR, "[autocomplete='current-password']")
+    with allure.step("Нажать «Войти»"):
+        login_button = wait.until(
+            EC.element_to_be_clickable(
+                (By.CSS_SELECTOR, ".bg-action-default[role='button']")
+            )
         )
-    )
-    password_input.send_keys("i!VDc_4RGL7R_MX")
+        login_button.click()
 
-    # Нажать «Войти»
-    login_button = wait.until(
-        EC.element_to_be_clickable(
-            (By.CSS_SELECTOR, ".bg-action-default[role='button']")
+    with allure.step("Дождаться загрузки страницы после логина"):
+        wait.until(EC.url_contains("/team/"))
+
+    with allure.step("Проверить, что вход выполнен — открылась страница проектов"):
+        assert "/team" in driver.current_url, (
+            "После входа не открылась страница /team"
         )
-    )
-    login_button.click()
-
-    # Ждем загрузки страницы после логина
-    wait.until(EC.url_contains("/team/"))
-
-    # Проверяем, что вход выполнен — открылась страница проектов
-    assert "/team" in driver.current_url
-
-    driver.quit()
-

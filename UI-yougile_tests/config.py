@@ -1,2 +1,8 @@
-EMAIL = "gorskovamaria23@gmail.com"
-PASSWORD = "i!VDc_4RGL7R_MX"
+import os
+
+from dotenv import load_dotenv
+
+load_dotenv()  # подтягивает переменные из .env
+
+EMAIL = os.getenv("EMAIL")
+PASSWORD = os.getenv("PASSWORD")

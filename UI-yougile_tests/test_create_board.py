@@ -1,81 +1,77 @@
+import allure
+import pytest
 from selenium import webdriver
 from selenium.webdriver.common.by import By
 from selenium.webdriver.common.keys import Keys
 from selenium.webdriver.support.ui import WebDriverWait
 from selenium.webdriver.support import expected_conditions as EC
+
 from config import EMAIL, PASSWORD
 
 
-def test_yougile_create_board():
+@allure.title("Создание доски в проекте")
+@allure.story("Доски")
+@pytest.mark.ui
+def test_yougile_create_board(driver):
     BOARD_NAME = "Test Board"  # при повторных прогонах меняйте название
-
-    driver = webdriver.Chrome()
     wait = WebDriverWait(driver, 20)
 
-    # Открыть страницу авторизации
-    driver.get("https://ru.yougile.com/team/")
-    driver.maximize_window()
+    with allure.step("Открыть страницу авторизации"):
+        driver.get("https://ru.yougile.com/team/")
 
-    # Авторизоваться
-    email_input = wait.until(
-        EC.visibility_of_element_located((By.CSS_SELECTOR, "[autocomplete='email']"))
-    )
-    email_input.send_keys(EMAIL)
-
-    password_input = wait.until(
-        EC.visibility_of_element_located(
-            (By.CSS_SELECTOR, "[autocomplete='current-password']")
+    with allure.step("Авторизоваться"):
+        email_input = wait.until(
+            EC.visibility_of_element_located((By.CSS_SELECTOR, "[autocomplete='email']"))
         )
-    )
-    password_input.send_keys(PASSWORD)
+        email_input.send_keys(EMAIL)
 
-    login_button = wait.until(
-        EC.element_to_be_clickable(
-            (By.CSS_SELECTOR, ".bg-action-default[role='button']")
+        password_input = wait.until(
+            EC.visibility_of_element_located(
+                (By.CSS_SELECTOR, "[autocomplete='current-password']")
+            )
         )
-    )
-    login_button.click()
+        password_input.send_keys(PASSWORD)
 
-    # Ждем загрузки страницы после логина
-    wait.until(EC.url_contains("/team/"))
-
-    # Шаг: открыть проект «Пример проекта» в левом меню
-    project_item = wait.until(
-        EC.element_to_be_clickable(
-            (By.XPATH, "//*[text()='Пример проекта']")
+        login_button = wait.until(
+            EC.element_to_be_clickable(
+                (By.CSS_SELECTOR, ".bg-action-default[role='button']")
+            )
         )
-    )
-    project_item.click()
+        login_button.click()
 
-    # Шаг: нажать «+» рядом с вкладками досок
-    create_button = wait.until(
-        EC.element_to_be_clickable(
-            (By.CSS_SELECTOR, "[data-testid='add-new-board']")
-        )
-    )
-    create_button.click()
+    with allure.step("Дождаться загрузки страницы после логина"):
+        wait.until(EC.url_contains("/team/"))
 
-    # Шаг: в открывшемся меню выбрать «Доска с задачами»
-    # (берём последний элемент с этим текстом — само выпадающее меню)
-    menu_item = wait.until(
-        EC.element_to_be_clickable(
-            (By.XPATH, "(//*[contains(text(), 'Доска с задачами')])[last()]")
+    with allure.step("Открыть проект «Пример проекта» в левом меню"):
+        project_item = wait.until(
+            EC.element_to_be_clickable((By.XPATH, "//*[text()='Пример проекта']"))
         )
-    )
-    menu_item.click()
+        project_item.click()
 
-    # Шаг: дождаться ПОЯВЛЕНИЯ (видимого) поля названия и ввести текст в него
-    title_input = wait.until(
-        EC.visibility_of_element_located(
-            (By.CSS_SELECTOR, "[placeholder*='азвание']")
+    with allure.step("Нажать «+» рядом с вкладками досок"):
+        create_button = wait.until(
+            EC.element_to_be_clickable((By.CSS_SELECTOR, "[data-testid='add-new-board']"))
         )
-    )
-    title_input.send_keys(BOARD_NAME)
-    title_input.send_keys(Keys.ENTER)
+        create_button.click()
 
-    # Проверка: элемент с названием доски появился и видим на странице
-    wait.until(
-        EC.visibility_of_element_located(
-            (By.XPATH, "//*[contains(text(), '" + BOARD_NAME + "')]")
+    with allure.step("Выбрать «Доска с задачами» в выпадающем меню"):
+        menu_item = wait.until(
+            EC.element_to_be_clickable(
+                (By.XPATH, "(//*[contains(text(), 'Доска с задачами')])[last()]")
+            )
         )
-    )
+        menu_item.click()
+
+    with allure.step("Ввести название доски и подтвердить"):
+        title_input = wait.until(
+            EC.visibility_of_element_located((By.CSS_SELECTOR, "[placeholder*='азвание']"))
+        )
+        title_input.send_keys(BOARD_NAME)
+        title_input.send_keys(Keys.ENTER)
+
+    with allure.step("Проверить, что доска с названием появилась"):
+        wait.until(
+            EC.visibility_of_element_located(
+                (By.XPATH, f"//*[contains(text(), '{BOARD_NAME}')]")
+            )
+        )
